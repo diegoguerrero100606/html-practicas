@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>DATATABLES Diego Obed Guerrero Nava</title>
+	<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+	<link rel="stylesheet" href="style.css">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+	<video autoplay muted loop playsinline id="videoFondo">
+   <source src="fondony.mp4" type="video/mp4">
+  </video>
+  <div class="titulo">
+		<h1>Bitácora de Películas</h1>
+		<h2>por Diego Guerrero</h2>
+	</div>
+	<div class="tablas">
+		<table id="miTabla" class="display">
+		  <thead>
+		    <tr>
+		      <th>Fecha de Registro</th>
+		      <th>Título</th>
+		      <th>Año</th>
+		      <th>Director</th>
+		      <th>País</th>
+		      <th>Calificación</th>
+		      <th>Comentario</th>
+          <th>Acciones</th>
+		    </tr>
+		  </thead>
+		  <tbody></tbody>
+		</table>
+		
+	</div>
+  <div class="formulario">
+    <h3 id="formTitulo">Agregar nueva entrada</h3>
+      <form class="formContenido" id="formEntrada">
+        <input type="date" id="fecha" required>
+        <input type="text" id="titulo" placeholder="Título" required>
+        <input type="number" id="anio" placeholder="Año" min="1888" max="2100" required>
+        <input type="text" id="director" placeholder="Director" required>
+        <input type="text" id="pais" placeholder="País" required>
+        <input type="number" id="calificacion" placeholder="Calificación" min="0" max="10" step="0.1" required>
+        <textarea id="comentario" placeholder="Comentario" required></textarea>
+        <button class="btnEditar" type="submit" id="btnSubmit">AGREGAR</button>
+        <button class="btnEliminar" type="button" id="btnCancelar" style="display:none;">Cancelar</button>
+      </form>
+    </div>
+	<footer>
+  		<h3>Elaborado por: Diego Obed Guerrero Nava Grupo 1558</h3>
+	</footer>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA5SuYQ2iX-LPzCMpR8rgbrXV6F9l0j3UU",
+      authDomain: "pw1557-3c580.firebaseapp.com",
+      projectId: "pw1557-3c580",
+      storageBucket: "pw1557-3c580.appspot.com",
+      messagingSenderId: "542576594033",
+      appId: "1:542576594033:web:f426b9fa9fc5a888e99fd0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const coleccion = collection(db, "peliculas");
+
+    let tabla;
+    let idEditando = null;
+
+    $(document).ready(function() {
+    tabla = $('#miTabla').DataTable({
+      scrollX: true,
+        data: [],
+        columns: [
+          { data: 'registro' },
+          { data: 'titulo' },
+          { data: 'anio' },
+          { data: 'director' },
+          { data: 'pais' },
+          { data: 'calificacion' },
+          { data: 'comentario' },
+          {
+            data: null,
+            render: function(data, type, row) {
+              return `
+                <button class="btnEditar" data-id="${row.id}">Editar</button>
+                <button class="btnEliminar" data-id="${row.id}">Eliminar</button>
+              `;
+            }
+          }
+        ]
+      });
+      //Botón Editar
+      $('#miTabla tbody').on('click', '.btnEditar', function() {
+        const data = tabla.row($(this).parents('tr')).data();
+        idEditando = data.id;
+        $('#fecha').val(data.registro);
+        $('#titulo').val(data.titulo);
+        $('#anio').val(data.anio);
+        $('#director').val(data.director);
+        $('#pais').val(data.pais);
+        $('#calificacion').val(data.calificacion);
+        $('#comentario').val(data.comentario);
+        $('#btnSubmit').text('Actualizar');
+        $('#btnCancelar').show();
+        $('#formTitulo').text('Editar entrada');
+        document.getElementById('formEntrada').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      //Botón Eliminar
+      $('#miTabla tbody').on('click', '.btnEliminar', async function() {
+        const data = tabla.row($(this).parents('tr')).data();
+        const confirmar = confirm(`¿Eliminar a ${data.titulo}?`);
+        if (confirmar) {
+          await eliminarEntrada(data.id);
+        }
+      });
+       //Cargar al inicio
+    cargarEntradas();
+    });
+     //Cargar entradas desde Firestore
+    async function cargarEntradas() {
+      const snapshot = await getDocs(coleccion);
+      const datos = snapshot.docs.map(docSnap => ({
+        id: docSnap.id,
+        ...docSnap.data()
+      }));
+      tabla.clear();
+      tabla.rows.add(datos);
+      tabla.draw();
+    }
+
+    //Agregar nueva persona
+    async function agregarEntrada(registro, titulo, anio, director, pais, calificacion, comentario) {
+      await addDoc(coleccion, { registro, titulo, anio, director, pais, calificacion, comentario });
+      await cargarEntradas();
+    }
+
+    //Actualizar persona
+    async function actualizarEntrada(id,registro, titulo, anio, director, pais, calificacion, comentario) {
+      const ref = doc(db, "peliculas", id);
+      await updateDoc(ref, {registro, titulo, anio, director, pais, calificacion, comentario });
+      await cargarEntradas();
+    }
+
+    //Eliminar persona
+    async function eliminarEntrada(id) {
+      try {
+        await deleteDoc(doc(db, "peliculas", id));
+        console.log("Entrada eliminada:", id);
+        await cargarEntradas();
+      } catch (error) {
+        console.error("Error al eliminar entrada:", error);
+      }
+    }
+
+    //Manejar formulario
+    const form = document.getElementById('formEntrada');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const registro = $('#fecha').val();
+      const titulo = $('#titulo').val().trim();
+      const anio = Number($('#anio').val());
+      const director = $('#director').val().trim();
+      const pais = $('#pais').val().trim();
+      const calificacion = Number($('#calificacion').val());
+      const comentario = $('#comentario').val().trim();
+
+      if (idEditando) {
+        await actualizarEntrada(idEditando, registro, titulo, anio, director, pais, calificacion, comentario);
+        idEditando = null;
+        $('#btnSubmit').text('Agregar');
+        $('#btnCancelar').hide();
+        $('#formTitulo').text('Agregar nueva entrada');
+      } else {
+        await agregarEntrada(registro, titulo, anio, director, pais, calificacion, comentario);
+      }
+
+      form.reset();
+    });
+
+    //Cancelar edición
+    document.getElementById('btnCancelar').addEventListener('click', () => {
+      idEditando = null;
+      form.reset();
+      $('#btnSubmit').text('Agregar');
+      $('#btnCancelar').hide();
+      $('#formTitulo').text('Agregar nueva entrada');
+    });
+
+   
+</script>
+</body>
+</html>

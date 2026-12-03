@@ -1,0 +1,14 @@
+{
+  "data": [
+    { "fecha de registro": "2023-10-01", "titulo": "SUPERBAD", "anio": "2007", "pais": "USA", "director": "Greg Mottola", "calificacion": "5 estrellas", "comentario": "ya la quiero volver a ver" },
+    { "fecha de registro": "2023-10-02", "titulo": "Jaws", "anio": "1975", "pais": "USA", "director": "Steven Spielberg", "calificacion": "4 estrellas", "comentario": "ñom" },
+    { "fecha de registro": "2023-10-03", "titulo": "Lars and the Real Girl", "anio": "2007", "pais": "USA", "director": " Craig Gillespie", "calificacion": "4 estrellas", "comentario": "bola de autistas, los amo" },
+    { "fecha de registro": "2023-10-04", "titulo": "Bugonia", "anio": "2025", "pais": "Irlanda", "director": "Yorgos Lanthimos", "calificacion": "5 estrellas", "comentario": "giro inesperado del giro inesperado" },
+    { "fecha de registro": "2023-10-05", "titulo": "The Devil Wears Prada 2", "anio": "2026", "pais": "USA", "director": "David Frankel", "calificacion": "3 estrellas", "comentario": "el diablo escribe en substack y a veces vende ebooks" },
+    { "fecha de registro": "2023-10-06", "titulo": "Legally Blonde", "anio": "2001", "pais": "USA", "director": "Robert Luketic", "calificacion": "5 estrellas", "comentario": "go girl!" },
+    { "fecha de registro": "2023-10-07", "titulo": "Matt and Mara", "anio": "2024", "pais": "Canadá", "director": "Kazik Radwanski", "calificacion": "2 estrellas", "comentario": "no es para mí :/" },
+    { "fecha de registro": "2023-10-08", "titulo": "Le Bonheur", "anio": "1965", "pais": "Francia", "director": "Agnès Varda", "calificacion": "5 estrellas", "comentario": "una película de terror sobre una relación unilateral" },
+    { "fecha de registro": "2023-10-09", "titulo": "No Other Choice", "anio": "2025", "pais": "Corea del Sur", "director": "Park Chan-wook", "calificacion": "5 estrellas", "comentario": "odio trabajar" },
+    { "fecha de registro": "2023-10-10", "titulo": "Elemental", "anio": "2023", "pais": "USA", "director": "Peter Sohn", "calificacion": "3 estrellas", "comentario": "wade es demasiado para ember" }
+  ]
+}
